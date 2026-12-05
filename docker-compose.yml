@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: grocery }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d grocery"], interval: 5s, timeout: 5s, retries: 10 }
+    ports: ["5432:5432"]
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+
+  ingest:
+    build: ./apps/ingest
+    environment: { ENABLE_OFF: "${ENABLE_OFF:-0}" }
+    ports: ["8000:8000"]
+
+  api:
+    build: ./apps/api
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      ingest: { condition: service_started }
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/grocery
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-please}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      INGEST_URL: http://ingest:8000
+      CORS_ORIGIN: http://localhost:3000
+      ENABLE_JOBS: "true"
+      TZ: Asia/Kolkata
+      NODE_ENV: production
+    ports: ["3001:3001"]
+
+  web:
+    build:
+      context: ./apps/web
+      args: { API_URL: http://api:3001 }
+    depends_on: [api]
+    environment: { API_URL: http://api:3001 }
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:

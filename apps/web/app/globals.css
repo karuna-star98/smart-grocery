@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 242 246 243; --surface: 255 255 255; --ink: 18 33 26; --muted: 91 107 99; --line: 217 227 221;
+  --leaf: 30 107 74; --leaf-soft: 214 238 224; --mango: 240 166 48; --mango-soft: 252 233 196;
+  --beet: 179 38 79; --beet-soft: 248 220 229; --blue: 59 91 219; --on-strong: 255 255 255; --on-mango: 27 20 5;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 14 22 18; --surface: 22 33 28; --ink: 232 240 235; --muted: 148 168 157; --line: 43 59 51;
+    --leaf: 94 204 148; --leaf-soft: 28 61 46; --mango: 242 178 72; --mango-soft: 70 52 20;
+    --beet: 240 110 150; --beet-soft: 70 26 40; --blue: 130 160 255; --on-strong: 14 22 18;
+    color-scheme: dark;
+  }
+}
+html, body { background: rgb(var(--bg)); color: rgb(var(--ink)); }
+body { font-family: var(--font-body), system-ui, sans-serif; -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom); }
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid rgb(var(--blue)); outline-offset: 2px; border-radius: 6px; }
+input[type='checkbox'] { accent-color: rgb(var(--leaf)); width: 1.25rem; height: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@keyframes sheet { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+.sheet-in { animation: sheet 0.18s ease-out; }
